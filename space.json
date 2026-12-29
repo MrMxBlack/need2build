@@ -1,0 +1,8 @@
+{
+  "description": "NEED2BUILD, a community platform where users submit real problems, builders propose solutions, and testers verify products for the TapeOut ecosystem.",
+  "entry": "client/dist/index.html",
+  "name": "NEED2BUILD",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "need2build"
+}

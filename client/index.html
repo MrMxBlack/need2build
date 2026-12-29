@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f8f6" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>NEED2BUILD</title>
+    <!-- Step 67 slow-network shell: inline styles only, no extra request.
+         On a slow link the bundle takes seconds; before this shell the
+         page was blank for all of it. The shell paints as soon as the
+         stylesheet lands, names the product and the loading state in
+         both interface languages, and React replaces it on first render.
+         Colours match the light editorial theme tokens exactly. -->
+    <style>
+      body { margin: 0; background: #f6f8f6; }
+      .n2b-shell {
+        min-height: 100dvh;
+        box-sizing: border-box;
+        padding: max(1.25rem, env(safe-area-inset-top)) 1rem 2rem;
+        background: #f6f8f6;
+        color: #10231b;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC",
+          "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      }
+      .n2b-shell .word {
+        font-size: 1.14rem; font-weight: 850; letter-spacing: -0.02em;
+      }
+      .n2b-shell .word b { color: #bc3f16; font-weight: 850; }
+      .n2b-shell .sub {
+        margin-top: 0.1rem;
+        font-size: 0.62rem; font-weight: 700; letter-spacing: 0.19em;
+        text-transform: uppercase; color: #4d6455;
+      }
+      .n2b-shell .rule { height: 1px; margin: 0.9rem -1rem 0; background: #d9e2da; }
+      .n2b-shell .load { margin-top: 2.5rem; font-size: 1rem; font-weight: 600; color: #3f5549; }
+      .n2b-shell .bar {
+        height: 1.15rem; margin-top: 0.9rem; border-radius: 6px;
+        background: #ffffff; border: 1px solid #d9e2da;
+      }
+      .n2b-shell .bar.w1 { width: 72%; }
+      .n2b-shell .bar.w2 { width: 88%; }
+      .n2b-shell .bar.w3 { width: 54%; }
+      @media (prefers-reduced-motion: reduce) {
+        .n2b-shell .bar { transition: none; }
+      }
+    </style>
+        <!-- Step 68: if the bundle itself fails to load, the shell must not
+         sit on Loading forever. This inline guard registers before the
+         bundle script and needs no extra request: a script error, or
+         30 seconds with the shell still present, swaps the loading
+         line for a bilingual failure line. React replaces the shell
+         on first render, which disarms it. -->
+    <script>
+      (function () {
+        // Step 80: the bundle stylesheet is render blocking, so on a
+        // slow link the inline shell waited for it before first
+        // paint. Flip the injected sheet to print media until it
+        // loads, then apply it: the shell paints from its inline
+        // styles at once, and the sheet is far smaller than the
+        // script, so it applies long before React replaces the
+        // shell. No extra request, no wording change.
+        var sheetObserver = new MutationObserver(function () {
+          var link = document.querySelector("link[rel=stylesheet]");
+          if (!link) return;
+          sheetObserver.disconnect();
+          link.media = "print";
+          var apply = function () { link.media = "all"; };
+          link.addEventListener("load", apply);
+          link.addEventListener("error", apply);
+          setTimeout(apply, 10000);
+        });
+        sheetObserver.observe(document.documentElement,
+          { childList: true, subtree: true });
+        var failed = false, ticks = 0;
+        window.addEventListener("error", function (e) {
+          if (e.target && e.target.tagName === "SCRIPT") failed = true;
+        }, true);
+        var timer = setInterval(function () {
+          var s = document.querySelector(".n2b-shell");
+          if (!s) { clearInterval(timer); return; }
+          if (failed || ++ticks >= 60) {
+            clearInterval(timer);
+            s.querySelector(".load").textContent =
+              "Still loading, or the load failed. Check your connection; if this stays, reload this page. · 仍在加载，或加载失败。请检查连接；如果一直如此，请重新加载此页。";
+            s.querySelectorAll(".bar").forEach(function (b) { b.remove(); });
+          }
+        }, 500);
+      })();
+    </script>
+    <script src="./src/main.tsx" type="module"></script>
+  </head>
+  <body>
+    <div data-generated-space-root="">
+      <div class="n2b-shell" role="status" aria-label="Loading NEED2BUILD · 正在加载 NEED2BUILD">
+        <div class="word" aria-hidden="true">NEED<b>2</b>BUILD</div>
+        <div class="sub" aria-hidden="true">Innovation laboratory</div>
+        <div class="rule" aria-hidden="true"></div>
+        <p class="load">Loading… · 加载中…</p>
+        <div class="bar w1" aria-hidden="true"></div>
+        <div class="bar w2" aria-hidden="true"></div>
+        <div class="bar w3" aria-hidden="true"></div>
+      </div>
+      <noscript>
+        <p style="padding: 1rem; color: #10231b; font-family: system-ui, sans-serif">
+          NEED2BUILD needs JavaScript enabled. · NEED2BUILD 需要启用 JavaScript。
+        </p>
+      </noscript>
+    </div>
+  </body>
+</html>

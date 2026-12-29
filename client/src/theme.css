@@ -1,0 +1,654 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  /* System stacks only: no external font request can delay or break the
+     first paint. One sans carries display and work, mono carries record
+     codes, so hierarchy comes from weight, size and space. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans", sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman",
+    "Songti SC", "STSong", "Noto Serif SC", "Noto Serif", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+  /* Launch design system, one layer only. A light editorial product
+     surface like the large public websites people already trust: paper
+     ground, white records, deep green ink, one burnt coral for action,
+     dark gold for record codes. Rhythm comes from composition, not
+     decoration: a split hero, an inverted ink statistics panel, flat
+     list cards, tinted panels and ruled sections. Every text colour
+     clears 4.5:1 on white, on the paper ground and on the tint;
+     --border-strong clears 3:1. No glow, no glass, no gradient text. */
+  --bg: #f6f8f6;
+  --bg-deep: #e9efe9;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-raised: #ffffff;
+  --text: #10231b;
+  --dim: #3f5549;
+  --faint: #4d6455;
+  --border: #d9e2da;
+  --border-strong: #6f8a78;
+  --accent: #bc3f16;
+  --accent-deep: #9a320f;
+  --accent2: #7c5a0d;
+  --success: #146c43;
+  --warning: #8f5a05;
+  --danger: #b42318;
+  --on-accent: #ffffff;
+  --on-accent2: #ffffff;
+  --ink-panel: #10231b;
+  --ink-panel-dim: #b9cabd;
+  --radius: 16px;
+  --shadow-card:
+    0 1px 2px rgb(16 35 27 / 0.05),
+    0 12px 32px -20px rgb(16 35 27 / 0.28);
+  --shadow-panel:
+    0 1px 2px rgb(16 35 27 / 0.04);
+  --shadow-button:
+    0 1px 2px rgb(16 35 27 / 0.12),
+    0 8px 20px -12px rgb(188 63 22 / 0.55);
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--card);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+body {
+  font-family: var(--font-sans);
+  letter-spacing: -0.003em;
+  /* A quiet tinted band at the top of the page, then plain paper.
+     The hero sits in the band; records below read on the ground. */
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, #e7efe7 0, var(--bg) 30rem);
+  background-repeat: no-repeat;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 24%, white);
+  color: var(--text);
+}
+
+@layer base {
+  /* Every interactive control gets a real touch target. Inline text links
+     are the exception; they get padded hit areas via .person-link. */
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+  button, a, label, summary {
+    touch-action: manipulation;
+  }
+  button:disabled, select:disabled, input:disabled, textarea:disabled {
+    cursor: not-allowed;
+  }
+  /* Step 73: pending toggles and pager ends stay focusable with
+     aria-disabled instead of dropping keyboard focus to the body. */
+  button[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+  /* Step 47: at 200 percent text a long button label must wrap inside its
+     container, never push the button past the viewport edge. */
+  button {
+    max-width: 100%;
+  }
+  input, select, textarea {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--faint);
+    opacity: 1;
+  }
+
+  /* One focus ring everywhere, strong enough to see on all surfaces. */
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  label:has(> input[type="file"]:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input:not([type="checkbox"], [type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    outline: none;
+  }
+  input[type="checkbox"]:focus-visible {
+    outline-offset: 3px;
+  }
+  /* Programmatic focus after a view change stays quiet, but keyboard
+     focus (skip link, Tab) must be visible even on the main landmark. */
+  #main-content:focus {
+    outline: none;
+  }
+  #main-content:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  h1, h2, h3, p, li, dd, dt, button, a {
+    overflow-wrap: break-word;
+  }
+  img {
+    max-width: 100%;
+  }
+  /* Sticky masthead, sticky progress and the fixed phone navigation must
+     not cover a field the browser scrolls to for keyboard focus or an
+     on-screen keyboard. */
+  input, textarea, select, button, summary, [tabindex="-1"] {
+    scroll-margin-top: 6.5rem;
+    scroll-margin-bottom: 6rem;
+  }
+  @media (min-width: 768px) {
+    input, textarea, select, button, summary, [tabindex="-1"] {
+      scroll-margin-bottom: 2rem;
+    }
+  }
+}
+
+/* ---- Type hierarchy -------------------------------------------------- */
+/* Display sans, tight and heavy, the way large product sites set their
+   headlines. Serif survives only where a class asks for it by name. */
+.page-title {
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.hero-title {
+  font-size: clamp(2.55rem, 10.5vw, 4.35rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+@media (min-width: 1024px) {
+  .hero-title {
+    max-width: 11ch;
+  }
+}
+.detail-title {
+  font-size: clamp(1.7rem, 5.5vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.section-title {
+  font-size: clamp(1.35rem, 4vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.card-title {
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.28;
+  letter-spacing: -0.018em;
+}
+.card-title button {
+  transition: color 140ms ease;
+}
+.card-title button:hover {
+  color: var(--accent-deep);
+}
+.eyebrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.eyebrow::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  margin-top: 0.32em;
+}
+.code-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent2);
+}
+.ledger-label {
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+/* ---- Masthead and navigation ----------------------------------------- */
+.masthead {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 1px 12px -8px rgb(16 35 27 / 0.25);
+}
+.wordmark {
+  /* Step 47: the wordmark never breaks mid-word at 320px or 200 percent
+     text; the masthead wraps as a whole instead. */
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-size: 1.14rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.wordmark small {
+  white-space: nowrap;
+  display: block;
+  margin-top: 0.05rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.nav-link {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--dim);
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.nav-link:hover {
+  color: var(--text);
+  background: var(--bg-deep);
+}
+.nav-link[aria-current="page"] {
+  border-color: var(--ink-panel);
+  background: var(--ink-panel);
+  color: #ffffff;
+}
+.bottom-nav {
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -10px 28px -20px rgb(16 35 27 / 0.4);
+}
+.bottom-nav .nav-icon {
+  display: grid;
+  place-items: center;
+  /* Step 47: at 200 percent text 2.6rem is wider than a nav cell and the
+     first and last pills were cut by the viewport edge. */
+  width: min(2.9rem, 100%);
+  height: 1.75rem;
+  border-radius: 999px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.bottom-nav [aria-current="page"] .nav-icon {
+  background: color-mix(in srgb, var(--accent) 13%, white);
+  color: var(--accent-deep);
+}
+
+/* ---- Hero composition -------------------------------------------------- */
+/* Split hero: words and role actions on the left, the real latest record
+   and the honest counts as one ink panel on the right. On a phone the
+   panel follows the actions, so the first screen still ends on proof. */
+.hero-shell {
+  position: relative;
+}
+.hero-actions > button {
+  height: 100%;
+  min-height: 3.25rem;
+  border-radius: 999px;
+}
+.hero-record {
+  border-radius: 20px;
+  background: var(--ink-panel);
+  color: #ffffff;
+  box-shadow: 0 24px 48px -28px rgb(16 35 27 / 0.65);
+  overflow: hidden;
+}
+.hero-record .code-label {
+  color: #f0c46b;
+}
+.hero-ledger {
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+.hero-ledger .stat-number {
+  color: #ffffff;
+}
+.hero-ledger .ledger-label {
+  color: var(--ink-panel-dim);
+}
+.hero-ledger .skeleton-bar {
+  background: rgb(255 255 255 / 0.22);
+}
+.stat-number {
+  font-size: clamp(2rem, 7vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Surfaces -------------------------------------------------------- */
+/* Records are flat white cards with a hairline edge and a soft contact
+   shadow. Panels are tinted, so a form or a guide never reads as a
+   record, and documentation reads as a bound page. */
+.lab-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.lab-panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-deep) 55%, white);
+  box-shadow: var(--shadow-panel);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lab-card {
+    transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  }
+  .lab-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow:
+      0 2px 4px rgb(16 35 27 / 0.06),
+      0 20px 40px -22px rgb(16 35 27 / 0.4);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  padding: 0.28rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--dim);
+}
+
+/* Empty states: a dashed plate that names the next action. */
+.empty-state {
+  position: relative;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-deep) 40%, white);
+}
+.empty-medallion {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--accent-deep);
+}
+
+/* Documentation and moderation ledgers. */
+.doc-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.doc-panel p,
+.doc-panel li,
+.doc-panel dd {
+  line-height: 1.72;
+}
+.doc-row {
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+}
+.doc-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.doc-term {
+  font-size: 0.82rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding-top: 0.2rem;
+}
+.ledger-row {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Inline profile and external links: padded hit area of at least 44px
+   without shifting the text line (Step 32 measured the old padding at
+   roughly 38px, under the touch target the rest of the platform keeps). */
+.person-link, .external-link {
+  padding-block: 0.85rem;
+  margin-block: -0.85rem;
+  text-underline-offset: 3px;
+}
+.person-link:hover {
+  text-decoration-style: solid;
+}
+
+.skeleton-bar {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--dim) 20%, transparent);
+}
+
+/* Exact-record landing from a notification: a steady accent ring for a
+   few seconds, never a flashing animation. */
+.deep-link-highlight {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+/* Proposal journey: four named stages on one ruled track. */
+.journey-step {
+  position: relative;
+  padding-top: 0.25rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--faint);
+}
+.journey-step[data-state="done"] { color: var(--success); }
+.journey-step[data-state="current"] { color: var(--accent-deep); }
+.journey-step::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -0.55rem;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.journey-step[data-state="done"]::before {
+  background: var(--success);
+}
+.journey-step[data-state="current"]::before {
+  background: var(--accent);
+}
+
+/* Step 77: search fields carry their own labelled clear button, so the
+   native cancel glyph would double it. */
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Simplified Chinese: wide Latin letter-spacing and uppercase transforms
+   only hurt Han glyphs, so labels tighten and titles gain a little leading.
+   The wordmark and record codes stay Latin and keep their tracking. */
+html[lang="zh-CN"] body {
+  letter-spacing: 0;
+}
+html[lang="zh-CN"] .eyebrow,
+html[lang="zh-CN"] .ledger-label,
+html[lang="zh-CN"] .chip {
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+html[lang="zh-CN"] .hero-title,
+html[lang="zh-CN"] .page-title,
+html[lang="zh-CN"] .detail-title,
+html[lang="zh-CN"] .section-title,
+html[lang="zh-CN"] .card-title {
+  letter-spacing: 0;
+  line-height: 1.22;
+}
+html[lang="zh-CN"] .wordmark small {
+  letter-spacing: 0.12em;
+}
+html[lang="zh-CN"] .hero-title {
+  max-width: 9em;
+  line-break: strict;
+  word-break: keep-all;
+}
+@media (max-width: 767px) {
+  html[lang="zh-CN"] .hero-title {
+    font-size: clamp(2.3rem, 10vw, 2.9rem);
+    max-width: none;
+  }
+}
+
+/* Short landscape phones: the masthead and bottom navigation are both
+   fixed or sticky, so compact them and the display type instead of
+   leaving only a narrow strip of readable content. Touch targets stay
+   at least 44px through the base control rule. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .hero-title {
+    font-size: clamp(2rem, 7vh, 2.75rem);
+    max-width: 16ch;
+  }
+  .page-title {
+    font-size: 1.85rem;
+  }
+  .wordmark small {
+    display: none;
+  }
+  .bottom-nav .nav-icon {
+    height: 1.35rem;
+  }
+  /* Step 47: landscape English wrapped the desktop masthead to two rows,
+     125px of a 390px height. Compact links keep it on one row. */
+  .masthead .nav-link {
+    padding-inline: 0.55rem;
+    font-size: 0.92rem;
+  }
+  .masthead .wordmark {
+    margin-right: 0.25rem;
+  }
+  .stat-number {
+    font-size: 2rem;
+  }
+}
+
+/* Step 47: at 320px the nowrap wordmark and language toggle wrapped the
+   masthead to two rows. Tighter tracking keeps one row without breaking
+   any word. */
+@media (max-width: 360px) {
+  .wordmark {
+    font-size: 1.02rem;
+    letter-spacing: -0.03em;
+  }
+  .wordmark small {
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+  .masthead [role="group"] button {
+    padding-inline: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .lab-card:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .lab-card, .lab-panel, .chip, .doc-panel, .empty-state, .ledger-row,
+  .hero-record, .masthead, .bottom-nav {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .hero-record {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .hero-ledger .stat-number,
+  .hero-ledger .ledger-label,
+  .hero-record .code-label {
+    color: CanvasText;
+  }
+  /* Step 47: forced colours erased the accent fill, so the current page,
+     the chosen language and pressed section tabs looked identical to the
+     rest. A Highlight outline carries that state without colour. */
+  [aria-current="page"], button[aria-pressed="true"], button[aria-checked="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  body {
+    background-image: none;
+  }
+}
+
+/* Closing ink panel: the footer mirrors the hero record panel, so the
+   page opens and closes on the same deep ground. */
+.site-footer .wordmark {
+  color: #ffffff;
+}
+.site-footer .wordmark small {
+  color: var(--ink-panel-dim);
+}
